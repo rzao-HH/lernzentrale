@@ -9,7 +9,7 @@ APPS=[("W","lernplan-winkel"),("Z","lernplan-wasser"),("D","lernplan-deutsch")]
 
 async def check(br,prefix,key):
     c=await br.new_context(viewport={'width':1024,'height':1000}); await c.route('**/*',handle)
-    await c.add_init_script(acct('Robin')+f"localStorage.setItem('{key}@u1',JSON.stringify({{n:5,done:[],today:1,ok:[]}}));")
+    await c.add_init_script(acct('Robin')+f"localStorage.setItem('{key}@u1',JSON.stringify({{n:5,done:[],today:1,ok:[],ver:{{W:'dez1',E:'u2'}}['{prefix}']}}));")
     p=await c.new_page(); errs=[]; p.on('pageerror',lambda e:errs.append(str(e)))
     await p.goto(f'http://app.test/#{prefix}'); await p.wait_for_timeout(3000)
     f=[x for x in p.frames if x!=p.main_frame][0]
