@@ -14,8 +14,18 @@ async def main():
     # Lernplan: alter Winkel-Plan zurückgesetzt, neuer Plan nur mit Dezimal-Paketen
     lp=await f.evaluate("JSON.parse(localStorage.getItem('lernplan-winkel@u1'))");lz=await f.evaluate("JSON.parse(localStorage.getItem('lzp-W@u1'))")
     print('Plan',lp,lz['count']);assert lp['n']==0 and lp['ver']=='dez1' and lz['count']==0
-    t=await f.inner_text('#app');assert 'Dezimalzahlen' in t and 'Paket 16' in t
     await f.evaluate(f"lzSelect('{DZ}','rep')");await p.wait_for_timeout(300)
+    t=await f.inner_text('#app');assert 'Mathe-Akademie' in t and 'Paket 16' in t and 'Paket 1\n' not in t and 'Checkliste' not in t,t[:300]
+    # Themen-Umschalter: Winkel zeigt nur Winkel, Auswahl je Thema gemerkt
+    await f.click('[data-topic="win"]');await p.wait_for_timeout(300);t=await f.inner_text('#app')
+    assert 'Paket 16' not in t and 'Spitz' in t and 'Checkliste' in t,t[:300]
+    mw=await f.evaluate("[...document.querySelectorAll('.mode')].map(b=>b.dataset.m)");assert 'cards' not in mw and 'measure' in mw,mw
+    sel=await f.evaluate("JSON.parse(localStorage.getItem('winkelakademie-v1')).sel");assert sel and all(x in ['p1','p2','p3','p4','p5','p6','p7','p8'] for x in sel),sel
+    await f.click('[data-topic="dez"]');await p.wait_for_timeout(300)
+    sel=await f.evaluate("JSON.parse(localStorage.getItem('winkelakademie-v1')).sel");assert sel==DZ.split(','),sel
+    await f.click('[data-topic="win"]');await p.wait_for_timeout(200);await f.evaluate(f"lzSelect('{DZ}','rep')");await p.wait_for_timeout(300)
+    assert 'Paket 16' in await f.inner_text('#app'),'Lernplan-Knopf wechselt nicht zum Thema'
+    await p.screenshot(path=OUTDIR+'dz-themen.png')
     ms=await f.evaluate("[...document.querySelectorAll('.mode')].map(b=>b.dataset.m)");print('Modi',ms);assert ms==['cards','task','test','learn'],ms
     await p.screenshot(path=OUTDIR+'dz-home.png')
     names=await f.evaluate("__wkT.dz()");print(len(names),'Aufgabenarten')
@@ -61,7 +71,7 @@ async def main():
     t=await f.inner_text('#app');print('Test',' '.join(t.split())[:160]);assert 'Note 1' in t
     await p.screenshot(path=OUTDIR+'dz-test.png')
     # Wissen zeigt Dezimal zuerst
-    await f.evaluate("__wkT.home()");await f.click('[data-m="learn"]');t=await f.inner_text('#app');assert t.index('Dezimalzahlen und Stellenwerttafel')<t.index('Winkelarten')
+    await f.evaluate("__wkT.home()");await f.click('[data-m="learn"]');t=await f.inner_text('#app');assert 'Dezimalzahlen und Stellenwerttafel' in t and 'Winkelarten' not in t
     print('errors',errs);assert not errs,errs
     # Lernzettel
     await p.goto('http://app.test/lernzettel/mathe-dezimalzahlen.html');await p.wait_for_timeout(800)
