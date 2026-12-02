@@ -1,5 +1,5 @@
 const APPS=[
- {k:"W",name:"Winkel-Akademie",sub:"Mathe: Dezimalzahlen, Winkel & Kompass",icon:"📐"},
+ {k:"W",name:"Mathe-Akademie",sub:"Mathe: Dezimalzahlen & Winkel",icon:"📐"},
  {k:"Z",name:"Wasser-Zauberschule",sub:"NWT: Wasser",icon:"🪄"},
  {k:"E",name:"Küsten-Crew",sub:"Englisch Unit 2 und 5/6",icon:"🐚"},
  {k:"D",name:"Detektiv-Büro",sub:"Deutsch: Satzbau & Zeitformen",icon:"🕵️",url:"#D"}
