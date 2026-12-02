@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script src="../js/app-core.js?v=7.31.0"></script>
-<script src="../js/lernstand.js?v=7.31.0"></script>
+<script src="../js/app-core.js?v=7.32.0"></script>
+<script src="../js/lernstand.js?v=7.32.0"></script>
 
 <!-- ===== Nutzer-Kopf ===== -->
 <script>window.__APPK="W";window.__DATAKEY="winkelakademie-v1";window.__NU_TARGET="#lpBtn";window.__NU_CLASS="icon-btn";</script>
-<script src="../js/nutzer-init.js?v=7.31.0"></script>
+<script src="../js/nutzer-init.js?v=7.32.0"></script>
 
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Winkel-Akademie</title>
+<title>Mathe-Akademie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -327,13 +327,15 @@ h2{font-family:var(--display);font-size:24px;margin:30px 0 12px;display:flex;ali
 .fcard{min-height:280px;border-radius:22px;border:2px solid var(--line);background:var(--panel);color:var(--text);padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .fcard small{color:var(--muted);font-weight:800}.fcf{font-family:var(--display);font-size:26px;font-weight:700}.fcb{font-size:21px;line-height:1.45;border-top:2px dashed var(--line);padding-top:14px;width:100%}.fchint{color:var(--muted);font-size:15px}
 .fcard.flip{border-color:var(--accent)}.fcbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fcend{text-align:center;padding:20px}.fcbig{font-size:64px}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.topic{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+.topic .ti{font-size:30px}.topic b{display:block;font-family:var(--display);font-size:19px}.topic small{color:var(--muted)}.topic.on{border-color:var(--accent);background:var(--panel2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 </style>
 </head>
 <body>
 <header class="top">
   <button class="brand" id="brand" aria-label="Zur Basis">
     <svg viewBox="0 0 40 40" aria-hidden="true"><line x1="6" y1="32" x2="36" y2="32" stroke="var(--ray1)" stroke-width="3.5" stroke-linecap="round"/><line x1="6" y1="32" x2="28" y2="8" stroke="var(--ray2)" stroke-width="3.5" stroke-linecap="round"/><path d="M6 32 L18 32 A12 12 0 0 0 14.1 23.2 Z" fill="var(--arc)" fill-opacity=".35" stroke="var(--arc)" stroke-width="2"/></svg>
-    Winkel-Akademie
+    Mathe-Akademie
   </button>
   <div class="rank" id="rank"></div>
   <button class="icon-btn" id="soundBtn" aria-label="Ton an/aus"></button>
@@ -1258,6 +1260,14 @@ const DK=10000;
 const PLC=[{k:'T',n:'Tausender',v:1e7},{k:'H',n:'Hunderter',v:1e6},{k:'Z',n:'Zehner',v:1e5},{k:'E',n:'Einer',v:1e4},{k:'z',n:'Zehntel',v:1e3},{k:'h',n:'Hundertstel',v:100},{k:'t',n:'Tausendstel',v:10},{k:'zt',n:'Zehntausendstel',v:1}];
 const plc=k=>PLC.find(p=>p.k===k);
 const isDez=id=>{const p=packById(id);return!!(p&&p.dez);};
+/* Themen der Mathe-Akademie: immer nur ein Thema sichtbar (Pakete, Missionen, Lernkarten, Wissen); Auswahl wird je Thema gemerkt */
+const TOPICS={dez:{icon:'🔢',name:'Dezimalzahlen',sub:'Pakete 9–16',first:'p9',hero:'Thema Dezimalzahlen: Stellenwerttafel, Plättchen, Zahlenstrahl, Vergleichen, Runden und Rechnen mit Komma – sammle Punkte, bis du zur Galaxis-Legende aufsteigst.'},
+  win:{icon:'📐',name:'Winkel',sub:'Pakete 1–8',first:'p1',hero:'Thema Winkel: Winkel messen, erkennen, zeichnen und berechnen, mit dem Kompass navigieren – bis du zur Galaxis-Legende aufsteigst.'}};
+const topicOf=id=>isDez(id)?'dez':'win';
+function curT(){if(!TOPICS[S.topic])S.topic=S.sel.some(isDez)?'dez':'win';return S.topic;}
+/* Thema wechseln: Auswahl des alten Themas merken, die des neuen holen */
+function setTopic(t,keep){const o=curT();if(o!==t){S.selT=S.selT||{};S.selT[o]=S.sel.filter(id=>topicOf(id)===o);S.topic=t;}
+  if(!keep){S.sel=((S.selT&&S.selT[t])||[]).filter(id=>topicOf(id)===t);if(!S.sel.length)S.sel=[TOPICS[t].first];}save();}
 /* Zehntausendstel → „12,345“ (min: mindestens so viele Nachkommastellen) */
 function fk(n,min){const neg=n<0;n=Math.abs(Math.round(n));const i=Math.floor(n/DK);let f=String(n%DK).padStart(4,'0').replace(/0+$/,'');while(f.length<(min||0))f+='0';return(neg?'−':'')+i+(f?','+f:'');}
 const ndec=n=>{const s=fk(n);return s.includes(',')?s.split(',')[1].length:0;};
@@ -1902,8 +1912,9 @@ function learn(){
   vlLeave();
   stopAll();G=null;
   const ex={null:0,spitz:45,recht:90,stumpf:130,gestreckt:180,ueber:250,voll:360};
-  const dzF=S.sel.some(isDez);
-  app.innerHTML=`<div class="learn"><button class="btn-s back" id="lb">← Zur Basis</button>${dzF?LEARN_DEZ:''}
+  const dzF=curT()==='dez';
+  if(dzF){app.innerHTML=`<div class="learn"><button class="btn-s back" id="lb">← Zur Basis</button>${LEARN_DEZ}</div>`;$('#lb').onclick=home;app.scrollTop=0;return;}
+  app.innerHTML=`<div class="learn"><button class="btn-s back" id="lb">← Zur Basis</button>
   <h2>📡 Die sieben Winkelarten</h2>
   <div class="tcards">${TYPE_ORDER.map(t=>`<div class="tcard">${miniSVG(ex[t])}<b>${t==='null'||t==='voll'?TYPES[t].short:TYPES[t].s.replace('ein ','').replace(/^./,c=>c.toUpperCase())}</b><span>${TYPES[t].range}</span></div>`).join('')}</div>
   <h2>📐 So misst du mit dem Geodreieck</h2>
@@ -1911,7 +1922,7 @@ function learn(){
   <h2>🪐 Überstumpfe Winkel messen</h2>
   <div class="box">Kein Geodreieck dabei? Beim Messen kannst du ein virtuelles einblenden.<br><br>Das Geodreieck geht nur bis 180°. Darum misst du den <b>kleinen Winkel auf der anderen Seite</b> und ziehst ihn von 360° ab.<br>Beispiel: Der kleine Winkel hat 110°. Dann hat der überstumpfe Winkel 360° − 110° = <b>250°</b>.</div>
   <h2>💡 Merkhilfen</h2>
-  <div class="box">Spitz wie die Nase einer Rakete, stumpf wie ein aufgeklappter Laptop, gestreckt wie ein gerader Laserstrahl. Ein Vollwinkel ist eine komplette Umdrehung – wie ein Raumschiff, das einmal im Kreis fliegt.</div>${LEARN2}${dzF?'':LEARN_DEZ}</div>`;
+  <div class="box">Spitz wie die Nase einer Rakete, stumpf wie ein aufgeklappter Laptop, gestreckt wie ein gerader Laserstrahl. Ein Vollwinkel ist eine komplette Umdrehung – wie ein Raumschiff, das einmal im Kreis fliegt.</div>${LEARN2}</div>`;
   $('#lb').onclick=home;app.scrollTop=0;
 }
 
@@ -2175,20 +2186,23 @@ function home(){
       <div class="pbar"><i style="width:${done?100:Math.min(100,sum/16*100)}%"></i></div>
       <small class="pst">${done?'🏅 Lernziel erreicht':`Fortschritt: ${sum} von 16 Treffern (aus den letzten 20 Aufgaben)`}</small>${window.LS?LS.tile(p.id):''}</button>`;
   };
-  const packs=`<p class="pgrp">🔢 Dezimalzahlen <small>(neues Thema)</small></p><div class="packs">${PACKS.filter(p=>p.dez).map(packCard).join('')}</div><p class="pgrp">📐 Winkelarten &amp; Messen</p><div class="packs">${PACKS.filter(p=>!p.task).map(packCard).join('')}</div><p class="pgrp">🧭 Karte, Kompass &amp; Zeichnen</p><div class="packs">${PACKS.filter(p=>p.task&&!p.dez).map(packCard).join('')}</div>`;
-  const dis=!S.sel.length,sa=selA(),st=selT(),sd=S.sel.some(isDez),onlyD=sd&&S.sel.every(isDez);
+  const T=curT();S.sel=S.sel.filter(id=>topicOf(id)===T);
+  const tdone=t=>PACKS.filter(p=>topicOf(p.id)===t&&S.stats[p.id]&&S.stats[p.id].done).length,tn=t=>PACKS.filter(p=>topicOf(p.id)===t).length;
+  const topics=`<div class="topics" role="tablist" aria-label="Thema wählen">${Object.entries(TOPICS).map(([k,o])=>`<button role="tab" class="topic${k===T?' on':''}" data-topic="${k}" aria-selected="${k===T}"><span class="ti">${o.icon}</span><span><b>${o.name}</b><small>${o.sub} · ${tdone(k)} von ${tn(k)} Lernzielen</small></span></button>`).join('')}</div>`;
+  const packs=T==='dez'?`<div class="packs">${PACKS.filter(p=>p.dez).map(packCard).join('')}</div>`:`<p class="pgrp">📐 Winkelarten &amp; Messen</p><div class="packs">${PACKS.filter(p=>!p.task).map(packCard).join('')}</div><p class="pgrp">🧭 Karte, Kompass &amp; Zeichnen</p><div class="packs">${PACKS.filter(p=>p.task&&!p.dez).map(packCard).join('')}</div>`;
+  const dis=!S.sel.length,sa=selA(),st=selT(),sd=T==='dez',onlyD=sd;
   const need=m=>['measure','visual','degree','estimate','draw','konstr','time'].includes(m)?sa:m==='task'?st:m==='cards'?sd:m==='test'?!dis:true;
   const isHl=(m,ok)=>{if(!LZ_HL||!lzSame(S.sel,LZ_IDS))return false;if(LZ_HL==='learn')return m==='learn'||(m==='cards'&&ok);if(LZ_HL==='rep')return m!=='learn'&&m!=='test'&&ok;return LZ_HL===m;};
   const mdesc=m=>m==='task'&&onlyD?'Stellenwerttafel, Plättchen, Zahlenstrahl, Vergleichen, Brüche, Runden, Größen und Rechnen – aus deinen Dezimal-Paketen.':m==='learn'&&onlyD?'Die Infoblätter zu den Dezimalzahlen zum Nachlesen.':MODES[m].desc;
-  const mlist=onlyD?['cards','task','test','learn']:['measure','visual','degree','estimate','draw','konstr','task','time',...(sd?['cards']:[]),'test','learn'];
-  const modes=mlist.map(m=>{const ok=need(m);return`<button class="mode ${m==='test'?'feature':''}${isHl(m,ok)?' hl':''}" data-m="${m}" ${ok?'':'disabled'}><span class="mi">${MODES[m].icon}</span><b>${MODES[m].title}</b><span>${mdesc(m)}${ok||dis?'':m==='task'?' <em>Dafür ein Paket 5–16 wählen.</em>':m==='cards'?' <em>Dafür ein Dezimal-Paket wählen.</em>':' <em>Dafür ein Paket 1–4 wählen.</em>'}</span></button>`;}).join('');
+  const mlist=onlyD?['cards','task','test','learn']:['measure','visual','degree','estimate','draw','konstr','task','time','test','learn'];
+  const modes=mlist.map(m=>{const ok=need(m);return`<button class="mode ${m==='test'?'feature':''}${isHl(m,ok)?' hl':''}" data-m="${m}" ${ok?'':'disabled'}><span class="mi">${MODES[m].icon}</span><b>${MODES[m].title}</b><span>${mdesc(m)}${ok||dis?'':m==='task'?' <em>Dafür ein Paket 5–8 wählen.</em>':' <em>Dafür ein Paket 1–4 wählen.</em>'}</span></button>`;}).join('');
   app.innerHTML=`<div class="home">
     <section class="hero">
       <svg viewBox="0 0 150 120" aria-hidden="true"><defs><filter id="hg" x="0" y="0" width="150" height="120" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <path d="${arcPath(28,96,34,0,125)}" class="arcf"/><line x1="28" y1="96" x2="140" y2="96" class="ray r1" filter="url(#hg)"/><line x1="28" y1="96" x2="${P(28,96,95,125)[0]}" y2="${P(28,96,95,125)[1]}" class="ray r2" filter="url(#hg)"/><circle cx="28" cy="96" r="5" class="vertex"/></svg>
-      <div><h1>Winkel-Akademie</h1><p>Deine Mission: Winkel messen, erkennen, zeichnen und berechnen, mit dem Kompass navigieren – und neu: Dezimalzahlen meistern, bis du zur Galaxis-Legende aufsteigst.</p></div>
+      <div><h1>Mathe-Akademie</h1><p>${TOPICS[T].hero}</p></div>
     </section>
-    ${window.lzHint?lzHint():""}${clCard()}<h2><span class="step">1</span>Pakete wählen</h2>
+    ${topics}${window.lzHint?lzHint():""}${T==='win'?clCard():''}<h2><span class="step">1</span>Pakete wählen</h2>
     <p class="sub">Tippe die Pakete an, mit denen du üben willst. Alle Missionen nutzen deine Auswahl.</p>
     ${packs}
     <h2><span class="step">2</span>Mission starten</h2>
@@ -2196,13 +2210,14 @@ function home(){
     <div class="modes">${modes}</div>
     <h2><span class="step">3</span>Einstellungen</h2>
     <div class="settings">
-      <div class="set"><div><b>Schwierigkeit</b><small>${S.diff==='leicht'?'Leicht: Beim Messen und Zeichnen liegt ein Schenkel waagerecht.':'Profi: Alle Winkel sind beliebig gedreht.'}</small></div>
-        <div class="seg"><button data-d="leicht" class="${S.diff==='leicht'?'on':''}">Leicht</button><button data-d="profi" class="${S.diff==='profi'?'on':''}">Profi</button></div></div>
+      ${T==='win'?`<div class="set"><div><b>Schwierigkeit</b><small>${S.diff==='leicht'?'Leicht: Beim Messen und Zeichnen liegt ein Schenkel waagerecht.':'Profi: Alle Winkel sind beliebig gedreht.'}</small></div>
+        <div class="seg"><button data-d="leicht" class="${S.diff==='leicht'?'on':''}">Leicht</button><button data-d="profi" class="${S.diff==='profi'?'on':''}">Profi</button></div></div>`:''}
       <div class="set"><div><b>Rekorde mit dieser Paket-Auswahl</b><small>Zeitrunde: ${S.high[k]||0} Punkte · Beste Testnote: ${S.grades[k]?S.grades[k]+' ('+NOTE_TXT[S.grades[k]]+')':'noch kein Test'}</small></div></div>
       <div class="set"><div><b>Fortschritt zurücksetzen</b><small>Löscht Punkte, Ränge, Lernziele und Rekorde auf diesem Gerät.</small></div><button class="btn-s" id="reset">Zurücksetzen</button></div>
     </div></div>`;
   app.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{const id=b.dataset.p;S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];save();const y=app.scrollTop;home();app.scrollTop=y;});
   app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>startMode(b.dataset.m));
+  app.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{if(b.dataset.topic===T)return;setTopic(b.dataset.topic);home();app.scrollTop=0;});
   const clo=$('#clOpen');if(clo)clo.onclick=checklist;
   app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;save();const y=app.scrollTop;home();app.scrollTop=y;});
   $('#reset').onclick=()=>{if(confirm('Wirklich den ganzen Fortschritt löschen?')){const sel=S.sel;S=JSON.parse(JSON.stringify(DEF));S.sel=sel;save();renderHeader();home();}};
@@ -2210,7 +2225,7 @@ function home(){
 
 window.lzRehome=()=>{if(document.querySelector('.packs')&&!document.querySelector('.lzh')){const y=app.scrollTop;home();app.scrollTop=y;}};
 /* „Diese Pakete wählen“ aus dem Lernplan: wählt nur die Pakete aus und markiert unten den passenden Modus – springt nicht mehr hin */
-window.lzSelect=(ids,mt)=>{S.sel=ids.split(',');LZ_IDS=S.sel.slice();LZ_HL=mt||'test';save();const y=app.scrollTop;home();app.scrollTop=y;};
+window.lzSelect=(ids,mt)=>{setTopic(topicOf(ids.split(',')[0]),true);S.sel=ids.split(',');LZ_IDS=S.sel.slice();LZ_HL=mt||'test';save();const y=app.scrollTop;home();app.scrollTop=y;};
 window.lzSelActive=(ids,mt)=>LZ_HL===mt&&lzSame(LZ_IDS,ids.split(','))&&lzSame(S.sel,LZ_IDS);
 if(window.LS)LS.init({app:'W',base:10,units:PACKS.map(p=>({id:p.id,icon:p.icon,name:p.name})),get:()=>(S.ls=S.ls||{}),save,
   seed:id=>{const s=S.stats[id];const g=Object.entries(S.grades||{}).filter(([k])=>k.split('+').includes(id)).map(([,v])=>+v);return{n:s?s.h.length:0,hit:s?s.h.reduce((a,b)=>a+b,0):0,done:!!(s&&s.done),g:g.length?Math.min(...g):0};},
@@ -2224,7 +2239,7 @@ home();
 <style>:root{--lp-bg:var(--bg);--lp-panel:var(--panel);--lp-line:var(--line);--lp-text:var(--text);--lp-muted:var(--muted);--lp-accent:var(--accent);--lp-on:#fff;--lp-font:inherit;--lp-display:inherit;}</style>
 <script>window.LP_CONF={"key": "lernplan-winkel", "prefix": "W", "btnTarget": "#soundBtn", "btnInsert": "before", "btnClass": "icon-btn", "multi": "Dafür mehrere Pakete gleichzeitig auswählen.", "final": "Abschlusstest mit Note, dabei alle Dezimal-Pakete (9–16) auswählen.", "units": [{"id": "p9", "icon": "🔢", "name": "Stellenwerttafel", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p10", "icon": "🪙", "name": "Plättchen & Bündeln", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p11", "icon": "📏", "name": "Zahlenstrahl", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p12", "icon": "⚖️", "name": "Vergleichen & Ordnen", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p13", "icon": "🍕", "name": "Brüche & Dezimalzahlen", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p14", "icon": "🎯", "name": "Runden", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p15", "icon": "🧪", "name": "Messen & Größen", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}, {"id": "p16", "icon": "➕", "name": "Addieren & Subtrahieren", "learn": "Erst Lernkarten und „Wissen“ (Dezimalzahlen), dann die Aufgaben-Mission.", "rep": "Aufgaben-Mission oder Lernkarten."}], "testName": "Abschlusstest", "est": {"learn": 20, "rep": 5, "test": 10, "final": 20}, "ver": "dez1"};</script>
 <!-- ===== Lernplan (Modul) ===== -->
-<link rel="stylesheet" href="../css/lernplan.css?v=7.31.0">
+<link rel="stylesheet" href="../css/lernplan.css?v=7.32.0">
 <div id="lp" role="dialog" aria-modal="true" aria-label="Lernplan">
   <div class="lp-head"><h2>🗓️ Lernplan</h2><button class="lp-x" id="lpX" aria-label="Lernplan schließen">✕</button></div>
   <div class="lp-tabs" role="tablist">
@@ -2234,24 +2249,24 @@ home();
   </div>
   <div class="lp-body"><div class="lp-wrap" id="lpBody"></div></div>
 </div>
-<script src="../js/lernplan.js?v=7.31.0"></script>
+<script src="../js/lernplan.js?v=7.32.0"></script>
 <!-- ===== /Lernplan ===== -->
 
 <style>@media (max-width:440px){.brand{font-size:0!important}.brand svg{width:30px;height:30px}}</style>
 
 <!-- ===== Nutzer ===== -->
-<link rel="stylesheet" href="../css/nutzer.css?v=7.31.0">
+<link rel="stylesheet" href="../css/nutzer.css?v=7.32.0">
 <div id="nu" role="dialog" aria-modal="true" aria-label="Wer lernt gerade?"><div class="nu-box" id="nuBox"></div></div>
-<script src="../js/nutzer.js?v=7.31.0"></script>
+<script src="../js/nutzer.js?v=7.32.0"></script>
 <!-- ===== /Nutzer ===== -->
 
 <!-- ===== Start ===== -->
 <style>.home-btn{text-decoration:none;display:inline-flex!important;align-items:center;justify-content:center;flex:none;cursor:pointer}@media (max-width:420px){.rt{display:none!important}}</style>
-<script src="../js/home-btn.js?v=7.31.0"></script>
+<script src="../js/home-btn.js?v=7.32.0"></script>
 <!-- ===== /Start ===== -->
 <script>document.addEventListener("click",e=>{const b=e.target.closest("[data-lzsel]");if(b){lzSelect(b.dataset.lzsel,b.dataset.lzm);return;}if(e.target.closest("[data-lzhome]")){try{parent.lzHome&&parent.lzHome();}catch(_){}}});</script>
-<script src="../js/arena-btn.js?v=7.31.0"></script>
+<script src="../js/arena-btn.js?v=7.32.0"></script>
 <script>window.__LZ_ZETTEL=[{t:"Mathe: Dezimalzahlen",f:"mathe-dezimalzahlen.html",d:"Infoblätter, Stellenwerttafel, DEZI-App, Vergleichen, Runden, Brüche, Wochenpläne"},{t:"Mathe: Winkel",f:"mathe-winkel.html",d:"Kompass, Winkelarten, Messen, Zeichnen, Berechnen, Geodreieck, Test"}];</script>
-<script src="../js/lernzettel-btn.js?v=7.31.0"></script>
+<script src="../js/lernzettel-btn.js?v=7.32.0"></script>
 </body>
 </html>
